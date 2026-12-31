@@ -40,6 +40,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--entries",type=Path,required=True)
     p.add_argument("--embeddings",type=Path,required=True)
+    p.add_argument("--race-history",type=Path,help="Full feature table, strictly cut off at final training date")
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--alignment",choices=["residual-ridge"],required=True)
     p.add_argument("--ridge-penalty",type=float,required=True)
@@ -81,11 +82,8 @@ def main():
     reg=FractionalLogit().fit(z[use],d.target_rank_01.to_numpy()[use],args.logit_penalty)
     scores=reg.predict(z)
     q=normalize_by_race(scores,d.race_id)
-    models=[];raw=[]
-    for k in range(3):
-        m=LGBMClassifier(**settings).fit(X.loc[tr],labels[tr,k])
-        models.append(m);raw.append(m.predict_proba(X)[:,1])
-    a=normalize_by_race(np.column_stack(raw),d.race_id)
+    from .baseline import fit_racing
+    models,a,racing_training=fit_racing(d,settings,args.race_history)
     alpha=fit_alpha(a[va],q[va],labels[va],args.fusion_loss)
     c=fuse(a,q,alpha)
     # Preserve per-stage numerical outputs as well as evaluation.
@@ -137,7 +135,7 @@ def main():
     write_json(out/"manifest.json",{"status":"completed_exploratory","paired_train":int(use.sum()),
         "entries_sha256":hashlib.sha256(args.entries.read_bytes()).hexdigest(),
         "embeddings_sha256":hashlib.sha256(args.embeddings.read_bytes()).hexdigest(),
-        "lgbm_config":settings,"config":{k:str(v) for k,v in vars(args).items()},
+        "lgbm_config":settings,"racing_training":racing_training,"config":{k:str(v) for k,v in vars(args).items()},
         "note":"B is normalized finishing-rank estimate, not a calibrated rank probability. No confirmation of cross-rank coherence; see metrics."})
     print(f"Exploratory results saved: {out}")
 if __name__=="__main__": main()

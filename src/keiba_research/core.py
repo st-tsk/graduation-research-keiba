@@ -11,8 +11,8 @@ RANKS = (1, 2, 3)
 
 def features():
     cols = pd.read_csv(ROOT / "config/features.csv")["column"].tolist()
-    if len(cols) != 30 or len(set(cols)) != 30:
-        raise ValueError("Expected the 30-feature registry")
+    if len(cols) != 29 or len(set(cols)) != 29:
+        raise ValueError("Expected the approved 29-feature registry")
     return cols
 
 def rank_target(rank, size):

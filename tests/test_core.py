@@ -6,7 +6,7 @@ from src.keiba_research.vlm import combine
 
 class TestCore(unittest.TestCase):
     def test_registry(self):
-        self.assertEqual(len(features()),30)
+        self.assertEqual(len(features()),29)
         self.assertNotIn("horse_id",features())
     def test_rank(self):
         np.testing.assert_allclose(rank_target([1,2,18],[18]*3),[1,16/17,0])

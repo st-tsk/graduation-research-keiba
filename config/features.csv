@@ -5,7 +5,6 @@ id,group,column,definition
 04,馬能力,career_starts,総出走回数
 05,馬能力,past_year_first_rate,過去1年間の1着率
 06,馬能力,past_year_second_rate,過去1年間の2着率
-07,馬能力,potential_ability,同距離で出走した最高クラスのレースの平均着順（頭数補正）
 08,状態条件,age,年齢
 09,状態条件,carried_weight,斤量
 10,状態条件,rest_days,前走からの経過日数
