@@ -32,6 +32,7 @@ flowchart TD
 - **[工程別の詳しい図解・実測結果](docs/pipeline_visual.md)**
 - [研究設計・評価方法](docs/research_design.md)
 - [29種類の競走特徴量](config/features.csv)
+- **[VLMの実際のプロンプト・回答例・判断根拠と最終文](docs/vlm_prompts_and_outputs.md)**
 - [VLM① 様子プロンプト](prompts/behavior.txt) / [VLM② 見た目プロンプト](prompts/appearance.txt)
 - [現行GPU版（235頭・VLM〜最終統合）](docs/run_gpu_vision_03.md)
 - [映像前処理のソースコード](vision_source/README.md)
