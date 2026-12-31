@@ -17,7 +17,7 @@ def save_view_response(raw,view,out):
     x=json.loads(raw)
     original=x.get("view") if isinstance(x,dict) else None
     aliases={"behavior":"paddock_behavior","appearance":"paddock_appearance"}
-    repaired=view in aliases and original==aliases[view]
+    repaired=(view in aliases and original==aliases[view]) or (view=="behavior" and original=="歩行中")
     if repaired:
         x={**x,"view":view}
     validate(x,view)
