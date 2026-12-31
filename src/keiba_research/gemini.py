@@ -17,7 +17,7 @@ MAX_BYTES=14_000_000
 def make_schema(view):
     names=["region","fact","interpretation","relation","uncertainty"]
     if view=="appearance": names.append("source")
-    return {"type":"object","properties":{"view":{"type":"string"},
+    return {"type":"object","properties":{"view":{"type":"string","enum":[view]},
         "judgment":{"type":"string"},"observations":{"type":"array","items":{
         "type":"object","properties":{k:{"type":"string"} for k in names},"required":names}}},
         "required":["view","judgment","observations"]}
