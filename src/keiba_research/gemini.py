@@ -12,7 +12,7 @@ from .vlm import combine, validate
 MIME={".mp4":("video","video/mp4"),".png":("image","image/png"),
       ".jpg":("image","image/jpeg"),".jpeg":("image","image/jpeg")}
 # Local conservative cap; base64 overhead and JSON are additional.
-MAX_BYTES=12_000_000
+MAX_BYTES=14_000_000
 
 def make_schema(view):
     names=["region","fact","interpretation","relation","uncertainty"]

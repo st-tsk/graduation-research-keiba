@@ -2,7 +2,7 @@
 
 過去の競走データによる基礎能力の評価に、パドック映像から推定した当日の様子・見た目を加え、着順確率が改善するかを検証する研究。
 
-**実データの特徴量生成と競走モデルAと専門家意味ベクトル生成を実行済みです。パドック統合の最終結果は未生成です。** 未確定の分析条件は [決定事項](docs/decisions.md) を確認してください。
+**競走モデルA・専門家意味ベクトル生成を実行済み。GPU上で235頭の画像・動画準備完了とのユーザー報告あり（監査JSON未受領）。VLM以降の実験は進行中。最終統合結果は未確認です。** 未確定の分析条件は [決定事項](docs/decisions.md) を確認してください。
 
 ## 全体像
 
@@ -33,7 +33,9 @@ flowchart TD
 - [研究設計・評価方法](docs/research_design.md)
 - [29種類の競走特徴量](config/features.csv)
 - [VLM① 様子プロンプト](prompts/behavior.txt) / [VLM② 見た目プロンプト](prompts/appearance.txt)
-- [既存GPUサーバーで続ける手順](docs/run_gpu.md)
+- [現行GPU版（235頭・VLM〜最終統合）](docs/run_gpu_vision_03.md)
+- [映像前処理のソースコード](vision_source/README.md)
+- [CPU版](docs/run_cpu.md) / [旧GPU手順](docs/run_gpu.md)
 - [入力データ・実行手順](docs/run.md)
 - [決定事項・未確定事項](docs/decisions.md)
 - [結果の保存場所と現時点の状況](results/README.md)
@@ -43,7 +45,7 @@ flowchart TD
 | 工程 | 状態 |
 |---|---|
 | 29特徴量の定義 | 実データ235頭で29列生成（旧30列から潜在能力を削除）。水分割合のみ全欠損 |
-| SuperAnimal-Quadruped G+ / 固定点追跡・共通姿勢・局所相対輝度 | 原コードZIPを回収。固定35点・最も近い姿勢の接続CLIを追加（GPU実行待ち） |
+| SuperAnimal-Quadruped G+ / 固定点追跡・共通姿勢・局所相対輝度 | 原コードZIPを回収。固定35点・近似姿勢→可視フレームの接続CLIを追加。235頭処理完了との報告あり（未監査） |
 | VLM 2段階ではなく独立2視点・JSON記録 | プロンプト・Gemini実行候補・結果JSON検証・自然文統合実装（API未実行） |
 | Sentence-BERT | 専門家94件を768次元でエンコード済み。VLM側未生成 |
 | ベクトル調整 | 残差Ridge候補（明示指定時のみ） |

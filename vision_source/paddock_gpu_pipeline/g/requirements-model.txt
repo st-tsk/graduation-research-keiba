@@ -1,0 +1,5 @@
+# torch 2.6.0 / torchvision 0.21.0 must be installed first; see README.
+deeplabcut[modelzoo]==3.0.2
+dlclibrary==0.0.12
+opencv-python-headless>=4.10,<4.12
+socksio

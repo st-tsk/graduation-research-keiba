@@ -52,6 +52,7 @@ def main():
     for k in ("manifest","comments","legacy","old-results","fixed-results","study"):
         p.add_argument("--"+k,type=Path,required=True)
     p.add_argument("--token",type=Path);p.add_argument("--credentials",type=Path)
+    p.add_argument("--prepared-vision",type=Path,help="Use separately prepared complete three-modality outputs")
     p.add_argument("--model",required=True);p.add_argument("--limit",type=int)
     p.add_argument("--rpm",type=int,default=5);p.add_argument("--max-calls",type=int,default=470)
     p.add_argument("--closest-pose-fallback",action="store_true",help="Use closest observed frame when common pose extraction failed")
@@ -71,11 +72,11 @@ def main():
     inspection=[]
     for x in d.itertuples(index=False):
         old=a.old_results/x.race_id/x.horse_id
-        fixed=a.fixed_results/x.race_id/x.horse_id
+        fixed=(a.prepared_vision or a.fixed_results)/x.race_id/x.horse_id
         inspection.append({"race_id":x.race_id,"horse_id":x.horse_id,"Gplus":(old/"Gplus_coordinates.npz").is_file(),
             "fixed35":(fixed/"Fixed35_markers.mp4").is_file(),
-            "contour":(old/"phase/selected/outline.png").is_file(),
-            "luminance":(old/"luminance/local_relative_luminance.png").is_file()})
+            "contour":((fixed if a.prepared_vision else old)/"phase/selected/outline.png").is_file(),
+            "luminance":((fixed if a.prepared_vision else old)/"luminance/local_relative_luminance.png").is_file()})
     audit=pd.DataFrame(inspection);audit.to_csv(a.study/"vision_audit.csv",index=False)
     print(audit[["Gplus","fixed35","contour","luminance"]].sum().to_dict(),flush=True)
     if a.inspect_only:return
@@ -93,12 +94,15 @@ def main():
         client=genai.Client()
     count=0
     for row in d.to_dict("records"):
-        rid,hid=row["race_id"],row["horse_id"];old=a.old_results/rid/hid;fixed=a.fixed_results/rid/hid;out=a.study/"vlm"/rid/hid
+        rid,hid=row["race_id"],row["horse_id"];old=a.old_results/rid/hid;fixed=(a.prepared_vision or a.fixed_results)/rid/hid;out=a.study/"vlm"/rid/hid
         if (out/"analysis.json").is_file():continue
         if a.limit is not None and count>=a.limit:break
         if not(old/"Gplus_coordinates.npz").is_file():raise FileNotFoundError(f"Missing original G+ output {rid}/{hid}: rerun existing extraction")
         # Original code preserves fixed count, observed/predicted masks and hash provenance.
-        if not fixed.exists():marker.process(old,fixed)
+        if a.prepared_vision:
+            q=json.loads((fixed/"vision_status.json").read_text())
+            if not q["complete"]:raise ValueError("Prepared visual data incomplete")
+        elif not fixed.exists():marker.process(old,fixed)
         stat=json.loads((fixed/"status.json").read_text())
         meta=json.loads((old/"source.json").read_text())
         if stat["marker_count"]!=35 or stat["old_coordinates_sha256"]!=sha(old/"Gplus_coordinates.npz") or stat["source_sha256"]!=meta["sha256"]:
@@ -110,9 +114,9 @@ def main():
             metadata=drive.metadata(service,row["drive_file_id"]);drive.check_video(row,metadata,folders)
             drive.download(service,row,metadata,source)
             if sha(source)!=meta["sha256"]:raise ValueError("Original video differs from previous tracking")
-            visual=old;fallback=False
+            visual=fixed if a.prepared_vision else old;fallback=bool(a.prepared_vision and q["selection"]!="common_pose_reused")
             if not all((visual/p).is_file() for p in ("phase/selected/outline.png","luminance/local_relative_luminance.png")):
-                if not a.closest_pose_fallback:raise RuntimeError(f"{rid}/{hid}: common pose missing; use approved closest-pose fallback")
+                if a.prepared_vision or not a.closest_pose_fallback:raise RuntimeError(f"{rid}/{hid}: common pose missing; use approved closest-pose fallback")
                 from .closest_phase import extract
                 visual=a.study/"closest_pose"/rid/hid
                 extract(a.legacy,source,old,visual)
@@ -120,7 +124,7 @@ def main():
             paths=[(sk,"video"),(visual/"phase/selected/outline.png","image"),(visual/"luminance/local_relative_luminance.png","image")]
             b=run_view(client,a.model,"behavior",[(source,"video")],out,ledger,a.max_calls,a.rpm,a.send)
             v=run_view(client,a.model,"appearance",paths,out,ledger,a.max_calls,a.rpm,a.send,
-                       ("共通姿勢の厳密な通過イベント（最も近い実測姿勢の輪郭・輝度を提供）",) if fallback else ())
+                       ("共通姿勢の厳密な通過イベントは未確認（選択した実測フレームの輪郭・輝度を提供）",) if fallback else ())
             if b is not None and v is not None:
                 write_json(out/"analysis.json",{"behavior":b,"appearance":v,"sentence_ja":combine(b,v),"closest_pose_fallback":fallback})
         count+=1;print(json.dumps({"key":rid+"/"+hid,"prepared_or_completed":count,"api_reserved":len(ledger["attempts"]),"send":a.send}),flush=True)
