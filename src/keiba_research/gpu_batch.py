@@ -12,6 +12,20 @@ from .vlm import validate, combine
 def sha(p):
     with p.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
 
+def save_view_response(raw,view,out):
+    """Canonicalize only known view label aliases; retain the original API response."""
+    x=json.loads(raw)
+    original=x.get("view") if isinstance(x,dict) else None
+    aliases={"behavior":"paddock_behavior","appearance":"paddock_appearance"}
+    repaired=view in aliases and original==aliases[view]
+    if repaired:
+        x={**x,"view":view}
+    validate(x,view)
+    if repaired:
+        write_json(out/f"format_repair_{view}.json",{"field":"view","original":original,"canonical":view})
+    write_json(out/f"{view}.json",x)
+    return x
+
 def run_view(client,model,view,paths,out,ledger,max_calls,rpm,send,missing=()):
     prompt=(ROOT/"prompts"/f"{view}.txt").read_text(encoding="utf-8")
     if missing:
@@ -25,7 +39,13 @@ def run_view(client,model,view,paths,out,ledger,max_calls,rpm,send,missing=()):
     if path.exists() and json.loads(path.read_text())!=req:raise ValueError("Prepared request differs from existing request")
     write_json(path,req);(out/f"prompt_{view}.txt").write_text(prompt,encoding="utf-8")
     if not send:return None
-    if pending.exists():raise RuntimeError("Previous request reserved without validated response; inspect, do not retry automatically")
+    if pending.exists():
+        saved=out/f"response_{view}.txt"
+        record=json.loads(pending.read_text())
+        if (not saved.is_file() or record not in ledger["attempts"]
+                or record.get("key")!=out.parent.name+"/"+out.name or record.get("view")!=view):
+            raise RuntimeError("Previous request reserved without recoverable response; inspect, do not retry automatically")
+        return save_view_response(saved.read_text(encoding="utf-8"),view,out)
     if len(ledger["attempts"])>=max_calls:raise RuntimeError("Study API reservation cap reached")
     if ledger["attempts"]:
         wait=max(0,60/rpm-(time.time()-ledger["attempts"][-1]["epoch"]))
@@ -40,8 +60,7 @@ def run_view(client,model,view,paths,out,ledger,max_calls,rpm,send,missing=()):
     (out/f"response_{view}.txt").write_text(raw,encoding="utf-8")
     usage=getattr(response,"usage",None)
     write_json(out/f"usage_{view}.json",{"elapsed_sec":time.monotonic()-start,"interaction_id":getattr(response,"id",None),"usage":usage.model_dump(mode="json") if hasattr(usage,"model_dump") else str(usage)})
-    x=json.loads(raw);validate(x,view);write_json(done,x)
-    return x
+    return save_view_response(raw,view,out)
 
 def module_at(name,path):
     spec=importlib.util.spec_from_file_location(name,path);mod=importlib.util.module_from_spec(spec)
