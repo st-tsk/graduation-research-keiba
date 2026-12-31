@@ -1,0 +1,62 @@
+{
+  "horses": 124,
+  "races": 8,
+  "fold_count": 5,
+  "paired": 50,
+  "cosine_before": 0.4532733729992362,
+  "cosine_after": 0.6276994047767949,
+  "mean_alpha_paddock": {
+    "1": 0.15636071414686636,
+    "2": 0.05028026691444596,
+    "3": 0.8374278288843447
+  },
+  "A": {
+    "horses": 124,
+    "races": 8,
+    "brier": {
+      "1": 0.05909838853960236,
+      "2": 0.05455588605034631,
+      "3": 0.06256678057778813
+    },
+    "logloss": {
+      "1": 0.2281112066995816,
+      "2": 0.21088735732634162,
+      "3": 0.25462650462940045
+    },
+    "top1_accuracy": 0.125,
+    "max_column_sum_error": 2.220446049250313e-16,
+    "horses_row_sum_over_1": 0
+  },
+  "C": {
+    "horses": 124,
+    "races": 8,
+    "brier": {
+      "1": 0.05931750099693474,
+      "2": 0.0550031121651519,
+      "3": 0.06053702573088242
+    },
+    "logloss": {
+      "1": 0.23264926736267594,
+      "2": 0.21282772102843517,
+      "3": 0.2428838327007325
+    },
+    "top1_accuracy": 0.125,
+    "max_column_sum_error": 2.220446049250313e-16,
+    "horses_row_sum_over_1": 0
+  },
+  "B": {
+    "mae_normalized_rank": 0.3025772288655156,
+    "rmse_normalized_rank": 0.37229095312223365,
+    "mean_spearman": 0.04025459859302059,
+    "races": 8
+  },
+  "baseline_history": {
+    "raw_rows_before_cutoff": 46469,
+    "training_rows": 40854,
+    "training_races": 2946,
+    "cutoff": "2026-01-03",
+    "excluded_rows": 5615
+  },
+  "warning": "Retrospective grouped CV, not prospective backtest. Later training dates may follow held-out dates. Historical baseline uses only dates before initial pilot plus fold-training rows. B is a relative distribution, not calibrated rank probability.",
+  "source": "User-pasted evaluation_oof.json aggregate; individual predictions and fold audit not received."
+}
