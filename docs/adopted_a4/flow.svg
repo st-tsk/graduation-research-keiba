@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1300" viewBox="0 0 1800 1300"><rect width="1800" height="1300" fill="#f2f5f9"/>
+<rect x="0" y="0" width="1800" height="155" rx="0" fill="#163952"/>
+<text x="52" y="72" font-family="Noto Sans CJK JP, sans-serif" font-size="47" fill="#ffffff" font-weight="bold">採用方式①｜競走データによる1・2・3着確率の推定</text>
+<text x="55" y="127" font-family="Noto Sans CJK JP, sans-serif" font-size="29" fill="#dbeaf5" font-weight="normal">距離補正タイム × LightGBM（ペアワイズ順位学習）× Plackett–Luce</text>
+<rect x="45" y="182" width="1710" height="355" rx="16" fill="#e5edf5"/>
+<text x="70" y="226" font-family="Noto Sans CJK JP, sans-serif" font-size="32" fill="#18538a" font-weight="bold">学習時｜結果が分かっている過去レースのみ</text>
+<rect x="75" y="250" width="360" height="244" rx="16" fill="#ffffff"/>
+<text x="94" y="296" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#18538a" font-weight="bold">入力</text>
+<text x="94" y="355" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">過去レースの成績・条件</text>
+<text x="94" y="401" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">1頭×1レース・30特徴量</text>
+<text x="94" y="447" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">教師：実タイム（距離補正）</text>
+<rect x="505" y="250" width="360" height="244" rx="16" fill="#ffffff"/>
+<text x="524" y="296" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#18538a" font-weight="bold">距離補正と2頭比較</text>
+<text x="524" y="355" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">同距離平均 μ・分散 v</text>
+<text x="524" y="401" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">補正値：(t−μ)／v</text>
+<text x="524" y="447" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">速い馬ほど高いゲイン</text>
+<rect x="935" y="250" width="360" height="244" rx="16" fill="#ffffff"/>
+<text x="954" y="296" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#18538a" font-weight="bold">LightGBM 学習</text>
+<text x="954" y="355" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">レース内で2頭ずつ比較</text>
+<text x="954" y="401" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">NDCGの変化で重み付け</text>
+<text x="954" y="447" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">100木・269,490組</text>
+<rect x="1365" y="250" width="360" height="244" rx="16" fill="#ffffff"/>
+<text x="1384" y="296" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#18538a" font-weight="bold">確率校正</text>
+<text x="1384" y="355" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">過去の校正データ</text>
+<text x="1384" y="401" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">勝馬のLog Lossを最小化</text>
+<text x="1384" y="447" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">β = 0.79983</text>
+<line x1="443" y1="370" x2="495" y2="370" stroke="#45627b" stroke-width="5"/><polygon points="495.0,370.0 480.1,378.2 480.1,361.8" fill="#45627b"/>
+<line x1="873" y1="370" x2="925" y2="370" stroke="#45627b" stroke-width="5"/><polygon points="925.0,370.0 910.1,378.2 910.1,361.8" fill="#45627b"/>
+<line x1="1303" y1="370" x2="1355" y2="370" stroke="#45627b" stroke-width="5"/><polygon points="1355.0,370.0 1340.1,378.2 1340.1,361.8" fill="#45627b"/>
+<rect x="45" y="558" width="1710" height="430" rx="16" fill="#e1f0e7"/>
+<text x="70" y="604" font-family="Noto Sans CJK JP, sans-serif" font-size="32" fill="#147651" font-weight="bold">予測時｜対象レースの各馬（当日の着順・タイムは入力しない）</text>
+<rect x="75" y="632" width="360" height="255" rx="16" fill="#fff"/>
+<text x="94" y="680" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#147651" font-weight="bold">入力・特徴量</text>
+<text x="94" y="738" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">過去成績・騎手・枠など</text>
+<text x="94" y="786" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">前走距離補正を含む30列</text>
+<text x="94" y="834" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">前走タイム欠損は対象外</text>
+<rect x="505" y="632" width="360" height="255" rx="16" fill="#fff"/>
+<text x="524" y="680" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#147651" font-weight="bold">学習済みA4</text>
+<text x="524" y="738" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">各馬の能力スコア s</text>
+<text x="524" y="786" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">値が大きいほど相対的に有力</text>
+<text x="524" y="834" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">学習済みモデルを固定</text>
+<rect x="935" y="632" width="360" height="255" rx="16" fill="#fff"/>
+<text x="954" y="680" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#147651" font-weight="bold">1着確率</text>
+<text x="954" y="738" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">softmax(βs)</text>
+<text x="954" y="786" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">レース内で正規化</text>
+<text x="954" y="834" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">全対象馬の合計100%</text>
+<rect x="1365" y="632" width="360" height="255" rx="16" fill="#fff"/>
+<text x="1384" y="680" font-family="Noto Sans CJK JP, sans-serif" font-size="30" fill="#147651" font-weight="bold">2・3着確率</text>
+<text x="1384" y="738" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">先に入着した馬を除外</text>
+<text x="1384" y="786" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">可能な着順の組を全て集計</text>
+<text x="1384" y="834" font-family="Noto Sans CJK JP, sans-serif" font-size="22" fill="#16334b" font-weight="normal">各着順の合計100%</text>
+<line x1="443" y1="750" x2="495" y2="750" stroke="#45627b" stroke-width="5"/><polygon points="495.0,750.0 480.1,758.2 480.1,741.8" fill="#45627b"/>
+<line x1="873" y1="750" x2="925" y2="750" stroke="#45627b" stroke-width="5"/><polygon points="925.0,750.0 910.1,758.2 910.1,741.8" fill="#45627b"/>
+<line x1="1303" y1="750" x2="1355" y2="750" stroke="#45627b" stroke-width="5"/><polygon points="1355.0,750.0 1340.1,758.2 1340.1,741.8" fill="#45627b"/>
+<text x="80" y="934" font-family="Noto Sans CJK JP, sans-serif" font-size="26" fill="#166143" font-weight="bold">出力：馬ID・1着確率・2着確率・3着確率　　※同じ能力スコアを使い、2・3着専用モデルは学習しない</text>
+<rect x="45" y="1010" width="1710" height="255" rx="16" fill="#ffffff"/>
+<text x="74" y="1056" font-family="Noto Sans CJK JP, sans-serif" font-size="32" fill="#16334b" font-weight="bold">500レース検証結果（パドック情報を含まない）</text>
+<rect x="90" y="1090" width="370" height="125" rx="16" fill="#e5effb"/>
+<text x="110" y="1127" font-family="Noto Sans CJK JP, sans-serif" font-size="27" fill="#16334b" font-weight="bold">1着</text>
+<text x="217" y="1139" font-family="Noto Sans CJK JP, sans-serif" font-size="45" fill="#163952" font-weight="bold">26.2%</text>
+<text x="217" y="1176" font-family="Noto Sans CJK JP, sans-serif" font-size="23" fill="#16334b" font-weight="normal">131 / 500</text>
+<rect x="500" y="1090" width="370" height="125" rx="16" fill="#e3f1e8"/>
+<text x="520" y="1127" font-family="Noto Sans CJK JP, sans-serif" font-size="27" fill="#16334b" font-weight="bold">2着</text>
+<text x="627" y="1139" font-family="Noto Sans CJK JP, sans-serif" font-size="45" fill="#163952" font-weight="bold">16.2%</text>
+<text x="627" y="1176" font-family="Noto Sans CJK JP, sans-serif" font-size="23" fill="#16334b" font-weight="normal">81 / 500</text>
+<rect x="910" y="1090" width="370" height="125" rx="16" fill="#f9ecda"/>
+<text x="930" y="1127" font-family="Noto Sans CJK JP, sans-serif" font-size="27" fill="#16334b" font-weight="bold">3着</text>
+<text x="1037" y="1139" font-family="Noto Sans CJK JP, sans-serif" font-size="45" fill="#163952" font-weight="bold">12.2%</text>
+<text x="1037" y="1176" font-family="Noto Sans CJK JP, sans-serif" font-size="23" fill="#16334b" font-weight="normal">61 / 500</text>
+<text x="1350" y="1120" font-family="Noto Sans CJK JP, sans-serif" font-size="25" fill="#16334b" font-weight="bold">検証 6,888頭</text>
+<text x="1350" y="1165" font-family="Noto Sans CJK JP, sans-serif" font-size="25" fill="#16334b" font-weight="normal">対象 6,840頭</text>
+<text x="1350" y="1207" font-family="Noto Sans CJK JP, sans-serif" font-size="25" fill="#16334b" font-weight="normal">学習 44,357頭</text>
+</svg>
